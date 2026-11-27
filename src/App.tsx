@@ -7,7 +7,6 @@ import { Countdown } from './components/Countdown';
 import { Celebration } from './components/Celebration';
 import { NoteFromUs } from './components/NoteFromUs';
 import { Timeline } from './components/Timeline';
-import { Gallery } from './components/Gallery';
 import { RSVPForm } from './components/RSVPForm';
 import { WishesForm } from './components/WishesForm';
 import { Footer } from './components/Footer';
@@ -123,8 +122,6 @@ function LandingPage() {
             <HeroContent />
 
             <Timeline />
-
-            <Gallery />
 
             <Countdown targetDate={weddingDate} />
 

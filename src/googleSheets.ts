@@ -2,9 +2,9 @@ export type SheetName = 'rsvp' | 'wishes';
 
 type SheetPayload = Record<string, string | number>;
 
-// Paste your Apps Script Web App "/exec" URL into .env as VITE_GOOGLE_SCRIPT_URL
-// (and into Vercel → Project → Settings → Environment Variables).
-const GOOGLE_SCRIPT_URL = (import.meta as any).env?.VITE_GOOGLE_SCRIPT_URL?.trim() as string | undefined;
+// Apps Script Web App "/exec" URL (see google-apps-script/code.gs).
+const GOOGLE_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbxm6D2GZ90DtFSlvfno2Ni9ll3NU220p3mD0CHuoszlyq3hvUbHffZ8VO1bSEUMpqcz/exec';
 
 export async function submitToGoogleSheet(sheet: SheetName, payload: SheetPayload): Promise<void> {
   if (!GOOGLE_SCRIPT_URL) {

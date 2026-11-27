@@ -13,7 +13,8 @@ export const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete }) => {
   const startExperience = () => {
     setHasStarted(true);
     if (videoRef.current) {
-      videoRef.current.play().catch(e => console.error(e));
+      // If the video can't play (e.g. failed to load), go straight to the invitation
+      videoRef.current.play().catch(e => { console.error(e); onComplete(); });
     }
   };
 
@@ -21,9 +22,10 @@ export const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete }) => {
     <div className="fixed inset-0 z-[200] bg-white flex items-center justify-center overflow-hidden">
       <video
         ref={videoRef}
-        src="/generate_a_video_using_attach.mp4"
+        src="/intro_videooo.mp4"
         className={`w-full h-full object-cover transition-opacity duration-1000 ${hasStarted ? 'opacity-100' : 'opacity-0'}`}
         playsInline
+        preload="auto"
         onEnded={onComplete}
       />
       
