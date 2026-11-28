@@ -1,88 +1,115 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { WEDDING } from '../weddingConfig';
+import { Divider } from './Ornaments';
+import { WEDDING, COUPLE_NAMES } from '../weddingConfig';
+
+const datePart = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'Asia/Colombo' }).format(WEDDING.date);
+
+const rise = (delay: number) => ({
+  initial: { opacity: 0, y: 18 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] as const },
+});
 
 export const HeroContent: React.FC = () => {
   const { guestName } = useParams();
   const [searchParams] = useSearchParams();
   const oldPrefix = searchParams.get('prefix');
   const oldName = searchParams.get('name');
-  
+
   const displayName = (guestName || (oldPrefix && oldName ? `${oldPrefix} ${oldName}` : '')).trim() || null;
 
   return (
-    <section aria-label="Hero — Save the Date" className="relative min-h-[100dvh] w-full overflow-hidden flex items-center justify-center bg-[#111111]">
-      <div className="absolute inset-0 w-full h-full">
-        <picture className="w-full h-full block">
-          <source media="(max-width: 768px)" srcSet="/1.png" />
-          <img 
-            src="/1.png" 
-            alt="Wedding Background" 
-            className="w-full h-full absolute inset-0 object-cover object-top" 
-            loading="eager" 
-            decoding="async" 
-            fetchpriority="high" 
-          />
-        </picture>
-        <div 
-          className="absolute inset-0" 
-          style={{
-            background: `linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.7) 100%)`
-          }} 
+    <section aria-label="Hero — Save the Date" className="relative min-h-[100dvh] w-full overflow-hidden flex items-center bg-ivory">
+      <div className="absolute inset-0">
+        <img
+          src="/1.png"
+          alt=""
+          className="w-full h-full absolute inset-0 object-cover object-top"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent from-70% to-white/70" />
       </div>
-      <motion.div 
-        className="relative z-10 w-full flex justify-end px-8 md:px-[15vw] lg:px-[20vw] pt-20"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-      >
-        <h1 className="flex flex-col items-center gap-3">
-          {displayName && (
-            <motion.div 
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="mb-8 flex flex-col items-center"
-            >
-              <span className="text-[#111111] uppercase tracking-widest text-xs sm:text-sm font-extrabold mb-3 bg-white/60 px-4 py-1 rounded-full backdrop-blur-sm border border-white/50 shadow-sm">We cordially invite</span>
-              <span className="text-xl sm:text-3xl md:text-4xl font-serif text-[#8B0000] text-center px-4 leading-tight" style={{ textShadow: "0 0 20px rgba(255,255,255,1), 0 0 10px rgba(255,255,255,0.9)" }}>
-                {displayName}
-              </span>
-              <span className="mt-3 text-[#111111] text-xs sm:text-sm font-semibold italic text-center px-4 bg-white/50 rounded-full py-1 backdrop-blur-sm">
-                to celebrate our special day with us
-              </span>
+
+      {/* On phones the text keeps to the open space right of the lotus stems */}
+      <div className="relative z-10 w-full flex justify-end md:justify-center pl-[31%] pr-[3%] md:px-6 py-16">
+        <div className="relative w-full max-w-md text-center text-ink">
+          {/* Soft light so the lettering stays clear over the artwork */}
+          <div
+            className="absolute -inset-x-6 -inset-y-10 pointer-events-none"
+            style={{ background: 'radial-gradient(closest-side, rgba(255,252,245,0.95), rgba(255,252,245,0.75) 60%, transparent)' }}
+            aria-hidden="true"
+          />
+
+          <div className="relative">
+            {displayName ? (
+              <motion.div {...rise(0.3)} className="mb-5">
+                <p className="font-elegant italic text-lg sm:text-xl">Dear</p>
+                <p className="font-display text-[2rem] sm:text-5xl leading-tight text-[#8B0000] break-words halo">{displayName}</p>
+                <p className="mt-2 font-elegant font-semibold uppercase tracking-[0.18em] text-[10px] sm:text-xs leading-relaxed">
+                  We cordially invite you
+                  <br />
+                  to the wedding of
+                </p>
+              </motion.div>
+            ) : (
+              <motion.p {...rise(0.3)} className="mb-4 font-elegant font-semibold uppercase tracking-[0.3em] pl-[0.3em] text-[11px] sm:text-sm">
+                The Wedding of
+              </motion.p>
+            )}
+
+            <h1 aria-label={COUPLE_NAMES} className="font-display font-normal tracking-normal text-gold-deep leading-[1.15]">
+              <motion.span {...rise(0.6)} className="block text-[clamp(3.25rem,18vw,6.5rem)] halo">
+                {WEDDING.groom.name}
+              </motion.span>
+              <motion.span {...rise(0.8)} className="flex items-center justify-center gap-3 text-3xl sm:text-4xl text-gold">
+                <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-gold" />
+                &amp;
+                <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-gold" />
+              </motion.span>
+              <motion.span {...rise(1)} className="block text-[clamp(3.25rem,18vw,6.5rem)] halo">
+                {WEDDING.bride.name}
+              </motion.span>
+            </h1>
+
+            <motion.div {...rise(1.3)}>
+              <Divider className="mt-4 mb-5 scale-75 sm:scale-100" />
+
+              <p className="font-elegant font-semibold uppercase tracking-[0.35em] pl-[0.35em] text-xs sm:text-sm">
+                {datePart({ month: 'long' })}
+              </p>
+              <div className="my-2 flex items-center justify-center gap-3 font-elegant">
+                <span className="flex-1 max-w-16 sm:max-w-24 border-y border-gold/60 py-1 font-semibold uppercase tracking-[0.12em] text-[11px] sm:text-xs">
+                  {datePart({ weekday: 'short' })}
+                </span>
+                <span className="font-medium text-5xl sm:text-6xl leading-none text-gold-deep lining-nums">
+                  {datePart({ day: 'numeric' })}
+                </span>
+                <span className="flex-1 max-w-16 sm:max-w-24 border-y border-gold/60 py-1 font-semibold tracking-[0.12em] text-[11px] sm:text-xs lining-nums">
+                  {datePart({ year: 'numeric' })}
+                </span>
+              </div>
+              <p className="font-elegant italic font-semibold text-lg sm:text-xl">{WEDDING.venue.city}</p>
             </motion.div>
-          )}
-          <span className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif tracking-[0.15em] text-[#A68846] uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-            {WEDDING.groom.name.toUpperCase()}
-          </span>
-          <div className="flex items-center gap-3 opacity-90">
-            <div className="h-[1px] w-8 sm:w-16 bg-[#A68846]"></div>
-            <span className="text-2xl sm:text-4xl font-display italic text-[#A68846] lowercase tracking-widest px-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-              and
-            </span>
-            <div className="h-[1px] w-8 sm:w-16 bg-[#A68846]"></div>
           </div>
-          <span className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif tracking-[0.15em] text-[#A68846] uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-            {WEDDING.bride.name.toUpperCase()}
-          </span>
-        </h1>
-      </motion.div>
-      <motion.div 
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5" 
-        aria-hidden="true"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 1, repeat: Infinity, repeatType: "reverse" }}
-      >
-        <div className="w-px h-7" style={{ background: "linear-gradient(180deg, transparent, rgba(184,148,42,0.5))" }} />
-        <div>
-          <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
-            <path d="M1 1L7 7L13 1" stroke="#B8942A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.75" />
-          </svg>
         </div>
+      </div>
+
+      <motion.div
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-gold"
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 1, repeat: Infinity, repeatType: 'reverse' }}
+      >
+        <div className="w-px h-7 bg-gradient-to-b from-transparent to-gold" />
+        <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
+          <path d="M1 1L7 7L13 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </motion.div>
     </section>
   );

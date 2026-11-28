@@ -5,6 +5,13 @@
   --font-serif: "Playfair Display", serif;
   --font-sans: "Inter", sans-serif;
   --font-display: "Great Vibes", cursive;
+  --font-elegant: "Cormorant Garamond", serif;
+
+  /* Ivory & gold palette used below the hero */
+  --color-gold: #A88532;
+  --color-gold-deep: #7A5C1E;
+  --color-ink: #574626;
+  --color-ivory: #FFFCF5;
 
   --color-brand-gold: #555555;
   --color-brand-gold-light: #AAAAAA;
@@ -76,6 +83,41 @@
 
   .perspective-1000 {
     perspective: 1000px;
+  }
+
+  /* Soft light behind text that sits directly on the background video */
+  .halo {
+    text-shadow: 0 0 18px #fff, 0 0 8px #fff;
+  }
+
+  /* Ivory paper card with a double gold rule */
+  .paper {
+    background: linear-gradient(160deg, rgba(255, 253, 248, 0.94), rgba(252, 246, 233, 0.9));
+    border: 1px solid rgba(168, 133, 50, 0.45);
+    box-shadow:
+      inset 0 0 0 6px rgba(255, 253, 248, 0.9),
+      inset 0 0 0 7px rgba(168, 133, 50, 0.28),
+      0 24px 60px -20px rgba(122, 92, 30, 0.35);
+  }
+
+  .btn-gold {
+    background: linear-gradient(110deg, #8C6A22, #B8953F 35%, #E8D08C 50%, #B8953F 65%, #8C6A22);
+    background-size: 220% 100%;
+    color: #2E2208;
+    box-shadow: 0 10px 24px -10px rgba(122, 92, 30, 0.7);
+    transition: background-position 0.7s ease, transform 0.2s ease;
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+  }
+
+  /* Notebook lines for the wishes letter */
+  .ruled {
+    line-height: 32px;
+    background-image: repeating-linear-gradient(transparent 0 31px, rgba(168, 133, 50, 0.3) 31px 32px);
+    background-attachment: local;
   }
 }
 

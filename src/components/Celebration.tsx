@@ -1,66 +1,89 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { Heart, MapPin } from 'lucide-react';
+import { Divider, Lotus, Reveal, SectionHeading } from './Ornaments';
 import { WEDDING } from '../weddingConfig';
+
+// The week (Mon–Sun) around the wedding, worked out in Sri Lanka time.
+const weddingDay = new Date(
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(WEDDING.date) + 'T00:00:00Z',
+);
+const mondayOffset = (weddingDay.getUTCDay() + 6) % 7;
+const week = Array.from({ length: 7 }, (_, i) => {
+  const d = new Date(weddingDay);
+  d.setUTCDate(d.getUTCDate() - mondayOffset + i);
+  return { date: d.getUTCDate(), letter: 'MTWTFSS'[i], isWedding: i === mondayOffset };
+});
+const monthLabel = weddingDay.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+// Scalloped arch matching the frame in the background video
+const ARCH = 'M1 111V82C1 66 18 62 36 62C36 42 58 34 82 36C100 20 150 28 174 19C188 14 195 8 200 2C205 8 212 14 226 19C250 28 300 20 318 36C342 34 364 42 364 62C382 62 399 66 399 82V111';
 
 export const Celebration: React.FC = () => {
   return (
-    <section aria-label="Celebration details" id="celebration" className="relative py-20 sm:py-28 px-6 overflow-hidden bg-transparent">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, rgba(160,160,160,0.07) 0%, transparent 100%)" }} aria-hidden="true" />
-      
-      <div className="relative mx-auto max-w-4xl">
-        <motion.div 
-          className="text-center mb-12 sm:mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl" style={{ color: "#B8942A", textShadow: "0 0 40px rgba(192,192,192,0.22)" }}>
-            The Celebration
-          </h2>
-          <div className="flex items-center justify-center mt-4" aria-hidden="true">
-            <svg className="w-full max-w-[220px] sm:max-w-sm md:max-w-md" viewBox="0 0 220 24" preserveAspectRatio="xMidYMid meet" fill="none">
-              <line x1="0" y1="12" x2="86" y2="12" stroke="#A0A0A0" strokeWidth="0.75" strokeOpacity="0.55" />
-              <polygon points="89,12 92.5,8.5 96,12 92.5,15.5" fill="#A0A0A0" fillOpacity="0.65" />
-              <ellipse cx="110" cy="12" rx="2.5" ry="8.5" fill="#A0A0A0" fillOpacity="0.3" />
-              <ellipse cx="110" cy="12" rx="8.5" ry="2.5" fill="#A0A0A0" fillOpacity="0.3" />
-              <circle cx="110" cy="12" r="3" fill="#A0A0A0" fillOpacity="0.9" />
-              <circle cx="110" cy="12" r="6" fill="none" stroke="#A0A0A0" strokeWidth="0.75" strokeOpacity="0.45" />
-              <polygon points="124,12 127.5,8.5 131,12 127.5,15.5" fill="#A0A0A0" fillOpacity="0.65" />
-              <line x1="134" y1="12" x2="220" y2="12" stroke="#A0A0A0" strokeWidth="0.75" strokeOpacity="0.55" />
-            </svg>
+    <section aria-label="Celebration details" id="celebration" className="relative py-24 sm:py-32 px-5 overflow-hidden">
+      <SectionHeading eyebrow="Join us for" title="The Celebration" />
+
+      <Reveal className="mx-auto max-w-md drop-shadow-[0_24px_40px_rgba(122,92,30,0.22)]">
+        {/* Arch top */}
+        <svg viewBox="0 0 400 111" className="block w-full h-auto text-gold" aria-hidden="true">
+          <path d={ARCH} fill="#FFFCF5" stroke="currentColor" strokeWidth="1.2" />
+          <path d={ARCH} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" transform="translate(11 11) scale(0.945 0.9)" />
+          <g transform="translate(176 42)" fill="none" stroke="currentColor">
+            <path d="M24 3C19 10 18 19 24 28C30 19 29 10 24 3ZM24 28C15 27 10 20 10 10C18 12 23 19 24 28ZM24 28C33 27 38 20 38 10C30 12 25 19 24 28ZM24 28C14 31 6 27 2 19C11 18 19 21 24 28ZM24 28C34 31 42 27 46 19C37 18 29 21 24 28Z" />
+          </g>
+        </svg>
+
+        <div className="relative -mt-px bg-ivory border-x border-b border-[#A88532] rounded-b-2xl px-6 sm:px-10 pb-12 pt-2 text-center text-ink">
+          <span className="absolute left-[2.75%] right-[2.75%] top-0 bottom-3 border-x border-b border-gold/40 rounded-b-xl pointer-events-none" aria-hidden="true" />
+
+          <p className="font-elegant italic text-xl sm:text-2xl text-gold-deep">{WEDDING.dateLong}</p>
+
+          <p className="mt-7 mb-3 text-[10px] uppercase tracking-[0.4em] pl-[0.4em] text-gold-deep">{monthLabel}</p>
+          <div className="grid grid-cols-7 border-y border-gold/35 py-3" aria-hidden="true">
+            {week.map((day, i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                <span className="text-[9px] text-ink/60">{day.letter}</span>
+                <span className="relative w-9 h-9 flex items-center justify-center font-elegant font-semibold text-lg lining-nums">
+                  {day.isWedding && (
+                    <Heart className="absolute -inset-1.5 w-12 h-12 text-gold fill-gold animate-pulse" strokeWidth={1} />
+                  )}
+                  <span className={`relative ${day.isWedding ? 'text-white -mt-0.5' : ''}`}>{day.date}</span>
+                </span>
+              </div>
+            ))}
           </div>
-        </motion.div>
 
-        <div className="max-w-xl mx-auto mt-2 sm:mt-6">
-          <motion.div 
-            className="relative p-4 sm:p-8 text-center" 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="space-y-4 text-sm sm:text-base font-bold leading-relaxed font-sans uppercase tracking-wider flex flex-col items-center" style={{ color: "#91763A", textShadow: "0 0 20px rgba(255,255,255,1), 0 0 10px rgba(255,255,255,0.9)" }}>
-              <p>{WEDDING.dateLong}</p>
-              <p>{WEDDING.time}</p>
-              <p>Poruwa Ceremony at {WEDDING.poruwaTime}</p>
-              <p>{WEDDING.venue.hall}</p>
-              <p className="text-xs opacity-90 mb-4" style={{ textTransform: 'none', letterSpacing: 'normal', fontStyle: 'italic' }}>{WEDDING.venue.hotel}, {WEDDING.venue.city}</p>
-              <a 
-                href={WEDDING.venue.mapUrl} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="inline-block mt-6 px-8 py-3 border border-[#B8942A]/50 bg-white/95 text-[#91763A] rounded-full text-xs font-extrabold hover:bg-white hover:scale-105 transition-all shadow-[0_4px_15px_rgba(0,0,0,0.1)] uppercase tracking-[0.2em]"
-                style={{ textShadow: "none" }}
-              >
-                View map
-              </a>
+          <div className="mt-7 grid grid-cols-[1fr_1px_1fr] items-center gap-4">
+            <div>
+              <p className="text-[9px] uppercase tracking-[0.3em] text-ink/70 mb-1">Welcome</p>
+              <p className="font-elegant font-semibold text-xl sm:text-2xl text-gold-deep lining-nums">{WEDDING.time}</p>
             </div>
-          </motion.div>
+            <span className="h-12 bg-gold/40" aria-hidden="true" />
+            <div>
+              <p className="text-[9px] uppercase tracking-[0.3em] text-ink/70 mb-1">Poruwa Ceremony</p>
+              <p className="font-elegant font-semibold text-xl sm:text-2xl text-gold-deep lining-nums">{WEDDING.poruwaTime}</p>
+            </div>
+          </div>
+
+          <Divider className="my-7" />
+
+          <p className="font-display text-4xl sm:text-5xl text-gold-deep">{WEDDING.venue.hall}</p>
+          <p className="mt-2 font-elegant italic text-lg">
+            {WEDDING.venue.hotel}, {WEDDING.venue.city}
+          </p>
+
+          <a
+            href={WEDDING.venue.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-gold relative inline-flex items-center gap-2 mt-7 px-9 py-3.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.25em]"
+          >
+            <MapPin className="w-4 h-4" />
+            View map
+          </a>
+          <Lotus className="w-8 h-5 mx-auto mt-8 text-gold" />
         </div>
-
-
-      </div>
+      </Reveal>
     </section>
   );
 };

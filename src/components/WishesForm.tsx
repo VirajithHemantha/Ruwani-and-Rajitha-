@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { Send } from 'lucide-react';
+import { Lotus, Reveal, SectionHeading } from './Ornaments';
 import { useParams } from 'react-router-dom';
 import { submitToGoogleSheet } from '../googleSheets';
 import { COUPLE_NAMES } from '../weddingConfig';
@@ -37,66 +38,67 @@ export const WishesForm: React.FC = () => {
     }
   };
 
-  const glow = { textShadow: '0 0 15px rgba(255,255,255,1), 0 0 8px rgba(255,255,255,0.9)' };
-
   return (
-    <section id="wishes" aria-label="Wishes" className="py-20 sm:py-28 px-6 bg-transparent text-[#91763A]">
-      <motion.div
-        className="mx-auto max-w-xl text-center"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-      >
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.6em] mb-3 font-sans" style={glow}>
-          Leave a blessing
-        </p>
-        <h2 className="font-serif text-4xl sm:text-6xl mb-4" style={{ color: '#91763A', ...glow }}>
-          Wishes
-        </h2>
-        <p className="font-sans text-sm font-bold uppercase tracking-widest mb-10" style={glow}>
-          Share your love for {COUPLE_NAMES}
-        </p>
+    <section id="wishes" aria-label="Wishes" className="relative py-24 sm:py-32 px-5 overflow-hidden text-ink">
+      <SectionHeading eyebrow="Leave a blessing" title="Wishes" />
 
-        {submitted ? (
-          <div className="p-6 border border-[#B8942A]/30 rounded-2xl bg-white/80 backdrop-blur-sm shadow-xl">
-            <p className="text-lg font-serif text-[#B8942A] mb-2">Thank you!</p>
-            <p className="text-sm font-sans text-[#9E7B22]">Your wishes mean the world to us ❤️</p>
+      <Reveal className="relative mx-auto max-w-md">
+        {/* A second sheet peeking out behind the letter */}
+        <span className="absolute inset-0 rotate-[2.5deg] rounded-xl bg-[#F3E9D0] border border-gold/30" aria-hidden="true" />
+
+        <div className="paper relative rounded-xl px-7 sm:px-10 pt-10 pb-10">
+          {/* Lotus stamp */}
+          <div className="absolute top-5 right-5 rotate-6 border-2 border-dashed border-gold/50 p-2 text-gold" aria-hidden="true">
+            <Lotus className="w-9 h-6" />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 items-center w-full max-w-md mx-auto">
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              disabled={isSubmitting}
-              className="w-full bg-transparent border-b-2 border-[#B8942A]/60 text-center text-[#91763A] pb-3 font-sans font-bold focus:outline-none focus:border-[#B8942A] transition-colors placeholder:text-[#91763A]/60"
-              style={{ textShadow: '0 0 10px rgba(255,255,255,0.8)' }}
-            />
-            <div className="w-full">
+
+          {submitted ? (
+            <div role="status" className="py-12 text-center">
+              <p className="font-display text-5xl text-gold-deep mb-3">Thank you!</p>
+              <p className="font-elegant italic text-lg">Your wishes mean the world to us ❤️</p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col">
+              <p className="font-display text-3xl text-gold-deep pr-16">Dear {COUPLE_NAMES},</p>
+              <p className="mt-1 font-elegant italic">Share your love for {COUPLE_NAMES}</p>
+
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value.slice(0, MAX_LEN))}
                 placeholder="Write your wishes for the couple…"
-                rows={4}
+                aria-label="Your wishes"
+                rows={5}
                 disabled={isSubmitting}
-                className="w-full bg-white/60 backdrop-blur-sm border border-[#B8942A]/50 rounded-2xl p-4 text-[#91763A] font-sans text-sm focus:outline-none focus:border-[#B8942A] transition-colors placeholder:text-[#91763A]/60 resize-none"
+                className="ruled mt-4 w-full resize-none bg-transparent font-elegant italic font-semibold text-lg text-ink focus:outline-none focus:bg-gold/5 placeholder:text-ink/50 placeholder:font-normal"
               />
-              <p className="text-right text-[10px] font-sans opacity-70 mt-1">{message.length}/{MAX_LEN}</p>
-            </div>
-            {error && <p className="text-red-400 text-xs font-sans -mt-4">{error}</p>}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-10 py-4 font-sans text-xs uppercase tracking-[0.3em] rounded-full w-full max-w-xs font-semibold transition-all duration-300 hover:opacity-75 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(135deg, #C0C0C0 0%, #B8942A 100%)', color: '#111111', border: '1px solid #C0C0C0' }}
-            >
-              {isSubmitting ? 'Sending...' : 'Send Wishes'}
-            </button>
-          </form>
-        )}
-      </motion.div>
+              <p className="text-right text-[10px] opacity-70 mt-1">{message.length}/{MAX_LEN}</p>
+
+              <label className="mt-4 flex items-end gap-3">
+                <span className="font-display text-2xl text-gold-deep leading-none whitespace-nowrap">With love,</span>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  disabled={isSubmitting}
+                  className="min-w-0 flex-1 bg-transparent border-b border-gold/60 font-elegant font-semibold text-lg text-gold-deep focus:outline-none focus:border-gold-deep focus:border-b-2 placeholder:text-ink/50 placeholder:italic placeholder:font-normal"
+                />
+              </label>
+
+              {error && <p role="alert" className="text-red-700 text-xs mt-3">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="btn-gold mt-8 self-center inline-flex items-center gap-2 px-10 py-4 rounded-full text-xs font-semibold uppercase tracking-[0.3em] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Send className="w-4 h-4" />
+                {isSubmitting ? 'Sending...' : 'Send Wishes'}
+              </button>
+            </form>
+          )}
+        </div>
+      </Reveal>
     </section>
   );
 };

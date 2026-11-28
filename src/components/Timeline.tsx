@@ -1,67 +1,64 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { Heart, Music, Utensils, PartyPopper, Camera, Car, Pen } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll } from 'motion/react';
+import { Heart, Utensils, Flame } from 'lucide-react';
+import { Reveal, SectionHeading } from './Ornaments';
 
 const events = [
   { time: '09:00', title: 'Arrival of guests', icon: Heart },
-  { time: '09:30', title: 'Poruwa Ceremony', icon: Pen },
+  { time: '09:30', title: 'Poruwa Ceremony', icon: Flame },
   { time: 'To follow', title: 'Lunch & Celebrations', icon: Utensils },
 ];
 
 export const Timeline: React.FC = () => {
+  const trackRef = useRef<HTMLOListElement>(null);
+  // The gold thread draws itself as the guest scrolls through the day.
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start 80%', 'end 55%'] });
+
   return (
-    <section aria-label="Wedding Timeline" id="timeline" className="relative min-h-[100dvh] w-full flex items-center justify-center py-12 px-4 sm:px-6 bg-transparent">
-      
-      {/* Soft gradient overlay to gently soften the background behind the timeline without a hard box */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/40 to-transparent pointer-events-none" />
+    <section aria-label="Wedding Timeline" id="timeline" className="relative py-24 sm:py-32 px-5 overflow-hidden">
+      <SectionHeading eyebrow="Our day" title="Timeline" />
 
-      <div className="w-full max-w-3xl relative z-10 bg-white/50 backdrop-blur-md rounded-[3rem] border border-[#A68846]/20 shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-6 sm:p-12 my-10">
-        <div className="text-center mb-10">
-          <h2 className="text-5xl sm:text-6xl font-display text-[#91763A] tracking-tight drop-shadow-sm" style={{ textShadow: "0 2px 10px rgba(255,255,255,0.9)" }}>Timeline</h2>
-          <div className="flex items-center justify-center mt-4 opacity-70" aria-hidden="true">
-            <div className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-[#A68846]" />
-            <svg width="9" height="9" viewBox="0 0 9 9" fill="none" className="mx-4">
-              <polygon points="4.5,0 9,4.5 4.5,9 0,4.5" fill="#A68846" fillOpacity="0.85" />
-            </svg>
-            <div className="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-[#A68846]" />
-          </div>
-        </div>
+      <ol ref={trackRef} className="relative mx-auto max-w-3xl space-y-8 sm:space-y-4">
+        <span className="absolute left-7 sm:left-1/2 top-0 bottom-0 w-px -translate-x-1/2 bg-gold/25" aria-hidden="true" />
+        <motion.span
+          className="absolute left-7 sm:left-1/2 top-0 bottom-0 w-[2px] -ml-px origin-top bg-gradient-to-b from-gold via-[#D8BC70] to-gold"
+          style={{ scaleY: scrollYProgress }}
+          aria-hidden="true"
+        />
 
-        <div className="relative">
-          {/* Vertical Line */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-px bg-gradient-to-b from-transparent via-[#A68846]/60 to-transparent" />
+        {events.map((event, index) => {
+          const left = index % 2 === 0;
+          return (
+            <li key={event.title} className="relative grid grid-cols-[3.5rem_1fr] sm:grid-cols-[1fr_6rem_1fr] items-center gap-x-4 sm:gap-x-0">
+              {/* Medallion */}
+              <div className="relative z-10 col-start-1 row-start-1 sm:col-start-2 justify-self-center w-14 h-14 rounded-full paper flex items-center justify-center text-gold-deep">
+                <span className="absolute -inset-1.5 rounded-full border border-dashed border-gold/60 animate-[spin_24s_linear_infinite]" aria-hidden="true" />
+                <event.icon className="w-5 h-5" strokeWidth={1.5} />
+              </div>
 
-          <div className="space-y-8 sm:space-y-10">
-            {events.map((event, index) => (
-              <motion.div
-                key={event.title}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`flex flex-col md:flex-row items-center gap-2 sm:gap-6 ${
-                  index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-                }`}
+              <Reveal
+                delay={index * 0.1}
+                className={`col-start-2 row-start-1 ${left ? 'sm:col-start-1' : 'sm:col-start-3'}`}
               >
-                {/* Time */}
-                <div className={`flex-1 w-full text-center ${index % 2 === 0 ? 'md:text-right' : 'md:text-left'} pt-1 md:pt-0`}>
-                  <span className="text-3xl sm:text-4xl font-serif text-[#91763A] font-medium" style={{ textShadow: "0 0 15px rgba(255,255,255,1), 0 0 8px rgba(255,255,255,0.9)" }}>{event.time}</span>
+                {/* Leaf-shaped card, mirrored on each side */}
+                <div
+                  className={`paper px-6 py-7 text-center ${
+                    left
+                      ? 'rounded-[2.5rem_0.75rem_2.5rem_0.75rem]'
+                      : 'rounded-[0.75rem_2.5rem_0.75rem_2.5rem]'
+                  }`}
+                >
+                  <p className="font-elegant font-medium text-4xl sm:text-5xl text-gold leading-none">{event.time}</p>
+                  <span className="block w-10 h-px bg-gold/50 mx-auto my-3" aria-hidden="true" />
+                  <h3 className="font-elegant font-semibold uppercase tracking-[0.2em] text-sm sm:text-base text-ink">
+                    {event.title}
+                  </h3>
                 </div>
-
-                {/* Icon Node */}
-                <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white backdrop-blur-md border border-[#A68846]/50 flex items-center justify-center shadow-lg transform transition-transform hover:scale-110">
-                  <event.icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#A68846]" />
-                </div>
-
-                {/* Content */}
-                <div className={`flex-1 w-full text-center ${index % 2 === 0 ? 'md:text-left' : 'md:text-right'} pb-2 md:pb-0`}>
-                  <h4 className="text-xl sm:text-2xl font-serif text-[#876A2E] font-semibold leading-tight" style={{ textShadow: "0 0 15px rgba(255,255,255,1), 0 0 8px rgba(255,255,255,0.9)" }}>{event.title}</h4>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 };
