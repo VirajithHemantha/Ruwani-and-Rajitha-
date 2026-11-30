@@ -1,84 +1,163 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
-interface Feather {
+// Soft blush petals and a couple of small gold butterflies, drifting over the page.
+
+interface Petal {
   id: number;
   x: number;        // start position, vw
-  size: number;     // height in px
-  tilt: number;     // base angle, deg
-  rock: number;     // rocking amplitude, deg
-  sway: number;     // side-to-side swing, px
-  swayTime: number; // seconds per half swing
-  duration: number; // seconds to fall the full screen
-  delay: number;
-  flip: boolean;
+  size: number;     // px
+  sway: number;     // px
+  swayTime: number; // s
+  flipTime: number; // s
+  spin: number;     // deg turned during the fall
+  duration: number; // s
+  delay: number;    // s
+  tone: [string, string];
 }
 
-// public/feather.png is 188 x 357
-const FeatherImage: React.FC<{ f: Feather }> = ({ f }) => (
-  <img
-    src="/feather.png"
-    alt=""
-    width={Math.round(f.size * (188 / 357))}
-    height={Math.round(f.size)}
-    draggable={false}
-    style={{
-      maxWidth: 'none',
-      transform: f.flip ? 'scaleX(-1)' : undefined,
-      filter: 'drop-shadow(0 3px 8px rgba(145,118,58,0.35))',
-    }}
-  />
+interface Butterfly {
+  id: number;
+  path: { x: string[]; y: string[] };
+  duration: number;
+  delay: number;
+  size: number;
+  flap: number;
+}
+
+const PETAL_TONES: [string, string][] = [
+  ['#FFF3F5', '#EDB4C3'],
+  ['#FDE7EC', '#E39AAF'],
+  ['#FFFAF4', '#EBCB9B'],
+];
+
+const PetalSvg: React.FC<{ p: Petal }> = ({ p }) => (
+  <svg width={p.size} height={p.size * 1.25} viewBox="0 0 20 25" aria-hidden="true">
+    <defs>
+      <linearGradient id={`petal-${p.id}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={p.tone[0]} />
+        <stop offset="100%" stopColor={p.tone[1]} />
+      </linearGradient>
+    </defs>
+    <path
+      d="M10 1C15 5 19 11 17 17C15.5 21.5 12.5 24 10 24C7.5 24 4.5 21.5 3 17C1 11 5 5 10 1Z"
+      fill={`url(#petal-${p.id})`}
+      stroke="#C9A55A"
+      strokeOpacity="0.55"
+      strokeWidth="0.6"
+    />
+    <path d="M10 4Q9 13 10 22" stroke="#C9A55A" strokeOpacity="0.35" strokeWidth="0.5" fill="none" />
+  </svg>
 );
 
+// Real butterfly photo (public/butterfly.webp, 320 x 234) cut into two wings that
+// hinge at the body, so each flap folds in 3D like a live butterfly.
+const ButterflyImage: React.FC<{ b: Butterfly }> = ({ b }) => {
+  const wing = (side: 'left' | 'right'): React.CSSProperties => ({
+    width: '50%',
+    height: '100%',
+    backgroundImage: 'url(/butterfly.webp)',
+    backgroundSize: '200% 100%',
+    backgroundPosition: side,
+  });
+  return (
+    <div
+      className="butterfly"
+      style={{ width: b.size, height: b.size * (234 / 320), filter: 'drop-shadow(0 6px 6px rgba(122,92,30,0.3))' }}
+    >
+      <div className="butterfly-wing butterfly-wing-left" style={{ ...wing('left'), animationDuration: `${b.flap}s` }} />
+      <div className="butterfly-wing butterfly-wing-right" style={{ ...wing('right'), animationDuration: `${b.flap}s` }} />
+    </div>
+  );
+};
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
 export const FloatingPetals: React.FC = () => {
-  const [feathers, setFeathers] = useState<Feather[]>([]);
+  const reduceMotion = useReducedMotion();
+  const [petals, setPetals] = useState<Petal[]>([]);
+  const [butterflies, setButterflies] = useState<Butterfly[]>([]);
 
   useEffect(() => {
-    // Two small feathers at a time: one down each side, a few seconds apart.
-    setFeathers(
-      [10, 80].map((x, i) => ({
+    setPetals(
+      Array.from({ length: 7 }, (_, i) => ({
         id: i,
-        x: x + Math.random() * 6,
-        size: Math.random() * 8 + 50,
-        tilt: Math.random() * 40 - 20,
-        rock: Math.random() * 12 + 18,
-        sway: Math.random() * 20 + 20,
-        swayTime: Math.random() * 1.5 + 3.5,
-        duration: 24,
-        delay: i * 6,
-        flip: i % 2 === 1,
+        x: (i / 7) * 94 + rand(0, 6),
+        size: rand(13, 20),
+        sway: rand(25, 50),
+        swayTime: rand(5, 7),
+        flipTime: rand(3, 5),
+        spin: rand(180, 420) * (i % 2 ? 1 : -1),
+        duration: rand(16, 24),
+        delay: rand(0, 14),
+        tone: PETAL_TONES[i % PETAL_TONES.length],
       })),
+    );
+
+    // One butterfly wanders across from each side
+    setButterflies(
+      [0, 1].map((i) => {
+        const from = i === 0 ? -10 : 105;
+        const to = i === 0 ? 105 : -10;
+        const at = (a: number) => `${from + (to - from) * a}vw`;
+        return {
+          id: i,
+          path: {
+            x: [at(0), at(0.25), at(0.5), at(0.75), at(1)],
+            y: [`${rand(15, 35)}vh`, `${rand(5, 30)}vh`, `${rand(35, 60)}vh`, `${rand(20, 45)}vh`, `${rand(50, 75)}vh`],
+          },
+          duration: rand(20, 26),
+          delay: i * 9 + rand(2, 4),
+          size: rand(42, 54),
+          flap: rand(0.28, 0.36),
+        };
+      }),
     );
   }, []);
 
+  if (reduceMotion) return null;
+
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-40" aria-hidden="true">
-      {feathers.map((f) => (
-        // Outer: slow, steady fall
+      {petals.map((p) => (
         <motion.div
-          key={f.id}
+          key={`p${p.id}`}
           className="absolute top-0"
-          style={{ left: `${f.x}vw` }}
-          initial={{ y: '-15vh', opacity: 0 }}
-          animate={{ y: '115vh', opacity: [0, 0.95, 0.95, 0] }}
+          style={{ left: `${p.x}vw` }}
+          initial={{ y: '-8vh', opacity: 0 }}
+          animate={{ y: '108vh', opacity: [0, 0.9, 0.9, 0] }}
           transition={{
-            duration: f.duration,
+            duration: p.duration,
+            delay: p.delay,
             repeat: Infinity,
-            delay: f.delay,
             ease: 'linear',
-            opacity: { duration: f.duration, repeat: Infinity, delay: f.delay, times: [0, 0.1, 0.85, 1] },
+            opacity: { duration: p.duration, delay: p.delay, repeat: Infinity, times: [0, 0.08, 0.85, 1] },
           }}
         >
-          {/* Inner: pendulum sway — glides sideways while gently rocking */}
+          {/* Sway and tumble as it falls */}
           <motion.div
-            style={{ transformOrigin: '50% 10%' }}
-            animate={{
-              x: [-f.sway, f.sway, -f.sway],
-              rotate: [f.tilt - f.rock, f.tilt + f.rock, f.tilt - f.rock],
+            animate={{ x: [-p.sway, p.sway, -p.sway], rotate: [0, p.spin], rotateX: [0, 360] }}
+            transition={{
+              x: { duration: p.swayTime, repeat: Infinity, ease: 'easeInOut' },
+              rotate: { duration: p.duration, repeat: Infinity, ease: 'linear' },
+              rotateX: { duration: p.flipTime, repeat: Infinity, ease: 'linear' },
             }}
-            transition={{ duration: f.swayTime * 2, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <FeatherImage f={f} />
+            <PetalSvg p={p} />
+          </motion.div>
+        </motion.div>
+      ))}
+
+      {butterflies.map((b) => (
+        <motion.div
+          key={`b${b.id}`}
+          className="absolute top-0 left-0"
+          initial={{ x: b.path.x[0], y: b.path.y[0], opacity: 0 }}
+          animate={{ x: b.path.x, y: b.path.y, opacity: [0, 1, 1, 1, 0] }}
+          transition={{ duration: b.duration, delay: b.delay, repeat: Infinity, repeatDelay: 6, ease: 'easeInOut' }}
+        >
+          <motion.div animate={{ rotate: [-8, 8, -8], y: [0, -10, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}>
+            <ButterflyImage b={b} />
           </motion.div>
         </motion.div>
       ))}

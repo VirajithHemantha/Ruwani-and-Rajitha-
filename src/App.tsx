@@ -6,7 +6,6 @@ import { FloatingPetals } from './components/FloatingPetals';
 import { Countdown } from './components/Countdown';
 import { Celebration } from './components/Celebration';
 import { NoteFromUs } from './components/NoteFromUs';
-import { Timeline } from './components/Timeline';
 import { RSVPForm } from './components/RSVPForm';
 import { WishesForm } from './components/WishesForm';
 import { Footer } from './components/Footer';
@@ -93,7 +92,7 @@ function LandingPage() {
       {/* Background Music */}
       <audio
         ref={audioRef}
-        src="/paulyudin-wedding-485932.mp3"
+        src="/a-thousand-years.mp3"
         loop
       />
 
@@ -121,13 +120,12 @@ function LandingPage() {
 
             <HeroContent />
 
-            <Timeline />
+
+            <NoteFromUs />
 
             <Countdown targetDate={weddingDate} />
 
             <Celebration />
-
-            <NoteFromUs />
 
 
 
