@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Music, Music2, Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { FloatingPetals } from './components/FloatingPetals';
 
 import { Countdown } from './components/Countdown';
@@ -22,56 +22,45 @@ function LandingPage() {
   const [showMain, setShowMain] = useState(true);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Once a guest mutes, the music stays off until they turn it back on.
+  const userMutedRef = useRef(false);
 
   const weddingDate = WEDDING.date;
 
-  const startMusic = () => {
-    if (audioRef.current && !isMusicPlaying) {
-      audioRef.current.play().catch(err => console.log("Audio play blocked: ", err));
-      setIsMusicPlaying(true);
-    }
+  const playMusic = () => {
+    audioRef.current?.play().catch((err) => console.log('Audio play blocked: ', err));
   };
 
   const toggleMusic = () => {
-    if (audioRef.current) {
-      if (isMusicPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play().catch(err => console.log("Audio play blocked: ", err));
-      }
-      setIsMusicPlaying(!isMusicPlaying);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      userMutedRef.current = false;
+      playMusic();
+    } else {
+      userMutedRef.current = true;
+      audio.pause();
     }
   };
 
+  // Browsers may block sound until the guest interacts, so start on the first tap or scroll.
   useEffect(() => {
-    if (showIntro) return; // Wait until intro is done
+    if (showIntro) return;
 
-    const handleInteraction = () => {
-      if (audioRef.current && !isMusicPlaying) {
-        audioRef.current.play().catch(err => console.log("Audio play blocked: ", err));
-        setIsMusicPlaying(true);
-      }
-      // Remove listeners after first successful interaction
-      window.removeEventListener('click', handleInteraction);
-      window.removeEventListener('touchstart', handleInteraction);
-      window.removeEventListener('scroll', handleInteraction);
-    };
-
-    window.addEventListener('click', handleInteraction);
-    window.addEventListener('touchstart', handleInteraction);
-    window.addEventListener('scroll', handleInteraction);
-
-    return () => {
-      window.removeEventListener('click', handleInteraction);
-      window.removeEventListener('touchstart', handleInteraction);
-      window.removeEventListener('scroll', handleInteraction);
-    };
-  }, [isMusicPlaying, showIntro]);
+    const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'] as const;
+    const stop = () => events.forEach((ev) => window.removeEventListener(ev, handleInteraction));
+    function handleInteraction() {
+      stop();
+      if (!userMutedRef.current && audioRef.current?.paused) playMusic();
+    }
+    events.forEach((ev) => window.addEventListener(ev, handleInteraction, { passive: true }));
+    return stop;
+  }, [showIntro]);
 
   const handleVideoComplete = () => {
     setShowIntro(false);
-    // Try to start music immediately after video ends
-    startMusic();
+    // Try to start music immediately after the intro video ends
+    playMusic();
   };
 
   return (
@@ -94,6 +83,8 @@ function LandingPage() {
         ref={audioRef}
         src="/a-thousand-years.mp3"
         loop
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
       />
 
       <AnimatePresence mode="wait">
@@ -107,13 +98,15 @@ function LandingPage() {
             transition={{ duration: 2, ease: "easeInOut" }}
             className="relative z-10"
           >
-            {/* Music Toggle Button */}
+            {/* Music on / off */}
             <button
+              type="button"
               onClick={toggleMusic}
-              className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] w-12 h-12 sm:w-14 sm:h-14 bg-white/10 backdrop-blur-md border border-[#A68846]/30 rounded-full flex items-center justify-center text-[#A68846] hover:bg-[#A68846]/20 transition-all active:scale-90 shadow-lg group"
+              aria-label={isMusicPlaying ? 'Mute music' : 'Play music'}
+              aria-pressed={!isMusicPlaying}
+              className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-[60] w-12 h-12 rounded-full flex items-center justify-center bg-ivory/90 backdrop-blur-md border border-gold/50 text-gold-deep shadow-[0_10px_25px_-10px_rgba(122,92,30,0.6)] hover:bg-ivory active:scale-95 transition"
             >
-              <div className="absolute inset-0 rounded-full border border-[#A68846]/40 scale-110 group-hover:scale-125 transition-transform" />
-              {isMusicPlaying ? <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" /> : <VolumeX className="w-5 h-5 sm:w-6 sm:h-6" />}
+              {isMusicPlaying ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
             </button>
 
 

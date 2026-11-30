@@ -22,7 +22,7 @@ export const WEDDING = {
   poruwaTime: '9.30 AM',
 
   venue: {
-    hotel: 'Earls Regent',
+    hotel: "Earl's Regent Hotel",
     hall: 'Regent Ballroom',
     city: 'Kandy',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Earl's Regent Hotel, 40/1 Deveni Rajasinghe Mawatha, Kandy"),
