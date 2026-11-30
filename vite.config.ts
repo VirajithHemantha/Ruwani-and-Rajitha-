@@ -4,13 +4,13 @@ import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 
 const SHARE_FAVICON_PATH = '/2026.07.16-20260612T100209Z-3-001/my/RWP01402.jpg';
-const DEFAULT_SITE_URL = 'http://localhost:3000';
+// Public address used in link previews (WhatsApp, Facebook). Vercel's per-deployment
+// addresses sit behind a login, so previews must point at this one.
+const SITE_URL = 'https://ruwani-and-rajitha-weddinginvitatio.vercel.app';
 
 function getSiteUrl(env: Record<string, string>): string {
   const configured = env.VITE_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/$/, '');
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return DEFAULT_SITE_URL;
+  return (configured || SITE_URL).replace(/\/$/, '');
 }
 
 function siteMetaPlugin(siteUrl: string): Plugin {

@@ -2,14 +2,14 @@
  * Rajitha & Ruwani — Wedding RSVP + Wishes → Google Sheets
  *
  * Spreadsheet:
- * https://docs.google.com/spreadsheets/d/1GFbspvOpOk8fBYfc3pkqhdbxbTchX9s-AijuZHwaYuQ/edit
+ * https://docs.google.com/spreadsheets/d/1aYNRi5zVtaBQ6gh1An0_K7gJbgd8GeKnAVpG5rSHZjE/edit
  *
  * Each form type is written to its own tab. Tabs are created automatically
  * (with bold, frozen header rows) the first time they are needed, or when
  * you run setup() once from the Apps Script editor.
  */
 
-const SPREADSHEET_ID = '1GFbspvOpOk8fBYfc3pkqhdbxbTchX9s-AijuZHwaYuQ';
+const SPREADSHEET_ID = '1aYNRi5zVtaBQ6gh1An0_K7gJbgd8GeKnAVpG5rSHZjE';
 
 const SHEETS = {
   rsvp: {

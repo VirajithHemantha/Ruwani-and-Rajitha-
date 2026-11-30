@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { useParams, useSearchParams } from 'react-router-dom';
 import { Divider } from './Ornaments';
 import { WEDDING, COUPLE_NAMES } from '../weddingConfig';
 
@@ -14,13 +13,6 @@ const rise = (delay: number) => ({
 });
 
 export const HeroContent: React.FC = () => {
-  const { guestName } = useParams();
-  const [searchParams] = useSearchParams();
-  const oldPrefix = searchParams.get('prefix');
-  const oldName = searchParams.get('name');
-
-  const displayName = (guestName || (oldPrefix && oldName ? `${oldPrefix} ${oldName}` : '')).trim() || null;
-
   return (
     <section aria-label="Hero — Save the Date" className="relative min-h-[100dvh] w-full overflow-hidden flex items-center bg-ivory">
       <div className="absolute inset-0">
@@ -46,21 +38,9 @@ export const HeroContent: React.FC = () => {
           />
 
           <div className="relative">
-            {displayName ? (
-              <motion.div {...rise(0.3)} className="mb-5">
-                <p className="font-elegant italic text-lg sm:text-xl">Dear</p>
-                <p className="font-display text-[2rem] sm:text-5xl leading-tight text-[#8B0000] break-words halo">{displayName}</p>
-                <p className="mt-2 font-elegant font-semibold uppercase tracking-[0.18em] text-[10px] sm:text-xs leading-relaxed">
-                  We cordially invite you
-                  <br />
-                  to the wedding of
-                </p>
-              </motion.div>
-            ) : (
-              <motion.p {...rise(0.3)} className="mb-4 font-elegant font-semibold uppercase tracking-[0.3em] pl-[0.3em] text-[11px] sm:text-sm">
-                The Wedding of
-              </motion.p>
-            )}
+            <motion.p {...rise(0.3)} className="mb-4 font-elegant font-semibold uppercase tracking-[0.3em] pl-[0.3em] text-[11px] sm:text-sm">
+              The Wedding of
+            </motion.p>
 
             <h1 aria-label={COUPLE_NAMES} className="font-display font-normal tracking-normal text-gold-deep leading-[1.15]">
               <motion.span {...rise(0.6)} className="block text-[clamp(3.25rem,18vw,6.5rem)] halo">
