@@ -80,16 +80,14 @@ export const HeroContent: React.FC = () => {
       </div>
 
       <motion.div
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-gold"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
         aria-hidden="true"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1, repeat: Infinity, repeatType: 'reverse' }}
+        initial={{ opacity: 0, y: 0 }}
+        animate={{ opacity: [0.55, 1, 0.55], y: [0, 5, 0] }}
+        transition={{ delay: 2, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <div className="w-px h-7 bg-gradient-to-b from-transparent to-gold" />
-        <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
-          <path d="M1 1L7 7L13 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span className="font-elegant font-semibold uppercase tracking-[0.4em] pl-[0.4em] text-xs text-gold-deep halo">Scroll</span>
+        <span className="w-px h-6 bg-gradient-to-b from-gold to-transparent" />
       </motion.div>
     </section>
   );
